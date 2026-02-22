@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Modern, responsive pharmacy landing page with products, categories, offers, testimonials, and contact form." />
+  <title>PharmaCare — Your Trusted Pharmacy</title>
+
+  <style>
+    /* ------------------------------
+      Design System (Modern Medical)
+    ------------------------------- */
+    :root{
+      --bg: #ffffff;
+      --surface: #f7fbff;
+      --card: #ffffff;
+      --text: #0f172a;          /* slate-900 */
+      --muted: #475569;         /* slate-600 */
+      --border: #e2e8f0;        /* slate-200 */
+      --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+
+      --primary: #1d4ed8;       /* blue-700 */
+      --primary-600:#2563eb;    /* blue-600 */
+      --accent: #10b981;        /* green-500 */
+      --accent-600:#059669;     /* green-600 */
+
+      --danger: #ef4444;
+      --warning: #f59e0b;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+
+      --container: 1160px;
+      --nav-h: 76px;
+
+      --focus: 0 0 0 4px rgba(37, 99, 235, .25);
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1100px 600px at 50% -120px, rgba(37,99,235,.10), transparent 60%),
+                  radial-gradient(900px 500px at 10% 0%, rgba(16,185,129,.10), transparent 55%),
+                  var(--bg);
+      line-height:1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    img{ max-width:100%; display:block; }
+    button, input, textarea{ font:inherit; }
+    .container{
+      width:min(var(--container), calc(100% - 2rem));
+      margin-inline:auto;
+    }
+
+    /* ------------------------------
+      Accessibility helpers
+    ------------------------------- */
+    .skip-link{
+      position:absolute;
+      left:1rem;
+      top:-3rem;
+      background:var(--text);
+      color:#fff;
+      padding:.75rem 1rem;
+      border-radius:12px;
+      z-index:9999;
+      transition: transform .2s ease;
+    }
+    .skip-link:focus{ top:1rem; outline:none; box-shadow: var(--focus); }
+
+    :focus-visible{
+      outline:none;
+      box-shadow: var(--focus);
+      border-radius:10px;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior:auto; }
+      *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+    }
+
+    /* ------------------------------
+      Layout primitives
+    ------------------------------- */
+    .section{
+      padding: 80px 0;
+    }
+    .section--soft{
+      background: linear-gradient(180deg, rgba(247,251,255,.85), rgba(247,251,255,.60));
+      border-top: 1px solid rgba(226,232,240,.7);
+      border-bottom: 1px solid rgba(226,232,240,.7);
+    }
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:1rem;
+      margin-bottom: 28px;
+    }
+    .kicker{
+      color: var(--accent-600);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: .8rem;
+    }
+    h1, h2, h3{ margin:0 0 .6rem 0; line-height:1.15; }
+    h1{ font-size: clamp(2rem, 4.2vw, 3.3rem); letter-spacing:-0.02em; }
+    h2{ font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing:-0.02em; }
+    h3{ font-size: 1.1rem; letter-spacing:-0.01em; }
+    p{ margin:0; color: var(--muted); }
+    .lead{ font-size:1.05rem; max-width: 58ch; }
+
+    .grid{
+      display:grid;
+      gap: 18px;
+    }
+    .grid.cols-4{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (max-width: 1024px){
+      .grid.cols-4{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px){
+      .section{ padding: 64px 0; }
+      .grid.cols-4, .grid.cols-3{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-head{ align-items:flex-start; flex-direction:column; }
+    }
+    @media (max-width: 520px){
+      .grid.cols-4, .grid.cols-3, .grid.cols-2{ grid-template-columns: 1fr; }
+    }
+
+    /* ------------------------------
+      Buttons
+    ------------------------------- */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.55rem;
+      padding: .9rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn--primary{
+      background: linear-gradient(180deg, var(--primary-600), var(--primary));
+      color:#fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, .22);
+    }
+    .btn--primary:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(37, 99, 235, .28);
+    }
+    .btn--secondary{
+      background: rgba(16,185,129,.12);
+      border-color: rgba(16,185,129,.25);
+      color: var(--accent-600);
+    }
+    .btn--secondary:hover{
+      background: rgba(16,185,129,.16);
+      transform: translateY(-1px);
+    }
+    .btn--ghost{
+      background: rgba(255,255,255,.65);
+      border-color: rgba(226,232,240,.9);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    .btn--ghost:hover{ transform: translateY(-1px); box-shadow: 0 12px 24px rgba(15,23,42,.08); }
+
+    /* ------------------------------
+      Navbar (Sticky + Responsive)
+    ------------------------------- */
+    .nav{
+      position:sticky;
+      top:0;
+      z-index: 50;
+      height: var(--nav-h);
+      display:flex;
+      align-items:center;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226,232,240,.8);
+    }
+    .nav-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 1rem;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:.7rem;
+      min-width: 210px;
+    }
+    .logo{
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 30%, rgba(16,185,129,.85), rgba(37,99,235,.85));
+      box-shadow: 0 10px 18px rgba(15,23,42,.10);
+      position:relative;
+      flex: 0 0 auto;
+    }
+    .logo::after{
+      content:"+";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing:-.04em;
+    }
+    .brand strong{ display:block; line-height:1.1; }
+    .brand small{ display:block; color: var(--muted); font-weight:600; margin-top:2px; }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap: 1rem;
+    }
+    .nav-links a{
+      padding: .55rem .75rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 700;
+      transition: background .15s ease, color .15s ease;
+    }
+    .nav-links a:hover{
+      background: rgba(37,99,235,.08);
+      color: var(--text);
+    }
+
+    .nav-actions{
+      display:flex;
+      align-items:center;
+      gap: .6rem;
+    }
+
+    .icon-btn{
+      width: 42px;
+      height: 42px;
+      display:inline-grid;
+      place-items:center;
+      border-radius: 999px;
+      border: 1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.65);
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      position:relative;
+    }
+    .icon-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(15,23,42,.08);
+      background: rgba(255,255,255,.9);
+    }
+    .badge{
+      position:absolute;
+      right:-3px;
+      top:-3px;
+      background: var(--danger);
+      color:#fff;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #fff;
+    }
+
+    .menu-toggle{
+      display:none;
+    }
+
+    @media (max-width: 980px){
+      .brand{ min-width: auto; }
+      .nav-links{
+        display:none;
+        position:absolute;
+        top: calc(var(--nav-h) - 8px);
+        left: 1rem;
+        right: 1rem;
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(226,232,240,.9);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: .6rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .25rem;
+      }
+      .nav-links a{
+        border-radius: 12px;
+        padding: .8rem .85rem;
+      }
+      .nav-links.is-open{ display:flex; }
+      .menu-toggle{ display:inline-grid; }
+    }
+
+    /* ------------------------------
+      Hero
+    ------------------------------- */
+    .hero{
+      padding: 56px 0 40px;
+    }
+    .hero-inner{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 26px;
+      align-items:center;
+      min-height: calc(100svh - var(--nav-h) - 20px);
+    }
+    .hero-card{
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(226,232,240,.85);
+      border-radius: clamp(18px, 2vw, 26px);
+      padding: clamp(18px, 3vw, 34px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .hero-actions{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .hero-points{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: .55rem .75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.75);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .92rem;
+    }
+
+    .hero-media{
+      border-radius: clamp(18px, 2vw, 26px);
+      overflow:hidden;
+      border: 1px solid rgba(226,232,240,.85);
+      box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(37,99,235,.10), rgba(16,185,129,.10));
+      position:relative;
+    }
+    .hero-media img{
+      width:100%;
+      height: 520px;
+      object-fit: cover;
+      filter: saturate(1.05) contrast(1.02);
+      transform: scale(1.01);
+    }
+    .media-overlay{
+      position:absolute;
+      inset:auto 14px 14px 14px;
+      padding: 14px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(226,232,240,.85);
+      backdrop-filter: blur(14px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .media-overlay strong{ display:block; }
+    .media-overlay small{ color: var(--muted); font-weight: 700; }
+
+    @media (max-width: 980px){
+      .hero-inner{ grid-template-columns: 1fr; min-height: auto; padding: 18px 0 10px; }
+      .hero-media img{ height: 360px; }
+    }
+
+    /* ------------------------------
+      Cards
+    ------------------------------- */
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(226,232,240,.9);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 24px rgba(15,23,42,.06);
+      overflow:hidden;
+    }
+    .card-pad{ padding: 16px; }
+    .hover-lift{
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .hover-lift:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px rgba(15,23,42,.10);
+    }
+
+    /* ------------------------------
+      Featured Products
+    ------------------------------- */
+    .product-media{
+      height: 160px;
+      background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(16,185,129,.12));
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+    .product-media svg{ opacity:.95; }
+    .price{
+      font-weight: 900;
+      color: var(--text);
+    }
+    .product-meta{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .muted{
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    /* ------------------------------
+      Categories
+    ------------------------------- */
+    .category{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.85);
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .category:hover{
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px rgba(15,23,42,.10);
+      border-color: rgba(37,99,235,.25);
+      background: rgba(255,255,255,.95);
+    }
+    .cat-icon{
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display:grid;
+      place-items:center;
+      background: linear-gradient(180deg, rgba(37,99,235,.14), rgba(16,185,129,.12));
+      border: 1px solid rgba(226,232,240,.9);
+      flex: 0 0 auto;
+    }
+    .category strong{ display:block; }
+    .category small{ color: var(--muted); font-weight: 600; }
+
+    /* ------------------------------
+      Why Choose Us (icons)
+    ------------------------------- */
+    .feature{
+      display:flex;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.85);
+    }
+    .feature .ficon{
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display:grid;
+      place-items:center;
+      background: rgba(37,99,235,.10);
+      border: 1px solid rgba(226,232,240,.9);
+      flex: 0 0 auto;
+    }
+    .feature p{ margin-top: 4px; }
+
+    /* ------------------------------
+      Offers
+    ------------------------------- */
+    .offer-badge{
+      position:absolute;
+      left: 12px;
+      top: 12px;
+      background: rgba(16,185,129,.95);
+      color:#fff;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 10px 18px rgba(16,185,129,.25);
+    }
+
+    /* ------------------------------
+      Testimonials
+    ------------------------------- */
+    .stars{
+      display:inline-flex;
+      gap: 2px;
+      vertical-align: middle;
+    }
+    .quote{
+      font-size: 0.98rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* ------------------------------
+      Contact
+    ------------------------------- */
+    .contact-wrap{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items:start;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    label{
+      font-weight: 800;
+      font-size: .92rem;
+      color: var(--text);
+    }
+    input, textarea{
+      border-radius: 14px;
+      border: 1px solid rgba(226,232,240,.95);
+      padding: 12px 12px;
+      background: rgba(255,255,255,.9);
+      color: var(--text);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus, textarea:focus{
+      border-color: rgba(37,99,235,.45);
+      box-shadow: var(--focus);
+      outline:none;
+    }
+    textarea{ min-height: 130px; resize: vertical; }
+
+    .info-card .row{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      padding: 12px 0;
+      border-bottom: 1px dashed rgba(226,232,240,.9);
+    }
+    .info-card .row:last-child{ border-bottom:none; }
+    .map{
+      height: 180px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(226,232,240,.9);
+      background:
+        radial-gradient(circle at 30% 40%, rgba(37,99,235,.14), transparent 60%),
+        radial-gradient(circle at 70% 60%, rgba(16,185,129,.14), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.75));
+      display:grid;
+      place-items:center;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    @media (max-width: 980px){
+      .contact-wrap{ grid-template-columns: 1fr; }
+    }
+
+    /* ------------------------------
+      Newsletter
+    ------------------------------- */
+    .newsletter{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 16px;
+      padding: 20px;
+      border-radius: calc(var(--radius) + 4px);
+      border: 1px solid rgba(226,232,240,.9);
+      background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(16,185,129,.10));
+      box-shadow: 0 16px 30px rgba(15,23,42,.07);
+    }
+    .newsletter form{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    .newsletter input{
+      min-width: 280px;
+    }
+    @media (max-width: 820px){
+      .newsletter{ flex-direction:column; align-items:stretch; }
+      .newsletter form{ justify-content:flex-start; }
+      .newsletter input{ width:100%; min-width: unset; }
+    }
+
+    /* ------------------------------
+      Footer
+    ------------------------------- */
+    footer{
+      padding: 44px 0 26px;
+      border-top: 1px solid rgba(226,232,240,.9);
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .footer-grid a{
+      color: var(--muted);
+      font-weight: 650;
+      padding: 6px 0;
+      display:inline-block;
+    }
+    .footer-grid a:hover{ color: var(--text); }
+    .footer-bottom{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-weight: 650;
+      border-top: 1px solid rgba(226,232,240,.9);
+      padding-top: 16px;
+    }
+    .social{
+      display:flex;
+      gap: 10px;
+    }
+    .social a{
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(226,232,240,.9);
+      display:grid;
+      place-items:center;
+      background: rgba(255,255,255,.8);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .social a:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(15,23,42,.08);
+    }
+
+    @media (max-width: 980px){
+      .footer-grid{ grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px){
+      .footer-grid{ grid-template-columns: 1fr; }
+    }
+
+    /* ------------------------------
+      Small utility
+    ------------------------------- */
+    .sr-only{
+      position:absolute;
+      width:1px; height:1px;
+      padding:0; margin:-1px;
+      overflow:hidden;
+      clip: rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ==========================
+    NAVIGATION BAR (Sticky)
+  =========================== -->
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="Go to homepage">
+        <span class="logo" aria-hidden="true"></span>
+        <span>
+          <strong>Pharmacy Name</strong>
+          <small>Health & Wellness</small>
+        </span>
+      </a>
+
+      <nav aria-label="Primary">
+        <div id="navLinks" class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#products">Products</a>
+          <a href="#categories">Categories</a>
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact Us</a>
+        </div>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <!-- hamburger -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="cartBtn" aria-label="Cart">
+          <!-- cart icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6h15l-1.5 9h-12L6 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M6 6 5 3H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor"/>
+          </svg>
+          <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+        </button>
+
+        <a class="btn btn--primary" href="#products">
+          Order Now
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==========================
+      HERO SECTION
+    =========================== -->
+    <section id="home" class="hero" aria-label="Hero">
+      <div class="container hero-inner">
+        <div class="hero-card">
+          <div class="kicker">Trusted • Licensed • Fast Delivery</div>
+          <h1>Your Trusted Pharmacy for Health & Wellness</h1>
+          <p class="lead">
+            High-quality medicines, healthcare products, and fast delivery at your doorstep.
+          </p>
+
+          <div class="hero-actions" role="group" aria-label="Hero call to action">
+            <a class="btn btn--primary" href="#products">
+              Shop Now
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn--secondary" href="#categories">
+              Browse Categories
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h7v7H4V7Zm9 0h7v7h-7V7ZM4 16h7v7H4v-7Zm9 0h7v7h-7v-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn--ghost" href="#contact">Talk to a Pharmacist</a>
+          </div>
+
+          <div class="hero-points" aria-label="Highlights">
+            <span class="pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 22s8-4.5 8-12V6l-8-3-8 3v4c0 7.5 8 12 8 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Verified Products
+            </span>
+            <span class="pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Easy Refills
+            </span>
+            <span class="pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17h10M7 7h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M7 7v10M17 7v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Secure Payments
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-media" aria-label="Healthcare image">
+          <!-- Replace src with your preferred asset. This is a safe, professional placeholder. -->
+          <img
+            src="https://images.unsplash.com/photo-1580281657527-47f249e8f751?auto=format&fit=crop&w=1200&q=80"
+            alt="Healthcare professional with medical supplies, representing trusted pharmacy services"
+            loading="lazy"
+          />
+          <div class="media-overlay" aria-label="Delivery highlight">
+            <div>
+              <strong>Fast Delivery</strong>
+              <small>Same-day in select areas</small>
+            </div>
+            <span class="btn btn--secondary" style="pointer-events:none;">
+              Track Order
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      FEATURED PRODUCTS
+    =========================== -->
+    <section id="products" class="section section--soft" aria-label="Featured products">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Featured Products</div>
+            <h2>Popular picks for everyday care</h2>
+            <p class="lead">A curated selection of trusted essentials—add to cart in one click.</p>
+          </div>
+          <a class="btn btn--ghost" href="#offers">View Offers</a>
+        </div>
+
+        <div class="grid cols-4">
+          <!-- Product Card 1 -->
+          <article class="card hover-lift" aria-label="Product: Vitamin C Tablets">
+            <div class="product-media">
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M10 3h4v4h-4V3Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 7h8v14H8V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 11h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Vitamin C Tablets</h3>
+              <p class="muted">Immune support, 1000mg • 30 tablets</p>
+              <div class="product-meta">
+                <span class="price">$12.99</span>
+                <button class="btn btn--primary" data-add-to-cart>Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product Card 2 -->
+          <article class="card hover-lift" aria-label="Product: Pain Relief Gel">
+            <div class="product-media">
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 3h6v4H9V3Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 7h8v14H8V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 11v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Pain Relief Gel</h3>
+              <p class="muted">Fast-acting topical relief • 50g</p>
+              <div class="product-meta">
+                <span class="price">$8.49</span>
+                <button class="btn btn--primary" data-add-to-cart>Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product Card 3 -->
+          <article class="card hover-lift" aria-label="Product: Gentle Face Cleanser">
+            <div class="product-media">
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M10 3h4v3h-4V3Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 6h6l1 4v11H8V10l1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Gentle Face Cleanser</h3>
+              <p class="muted">Hydrating, fragrance-free • 200ml</p>
+              <div class="product-meta">
+                <span class="price">$14.25</span>
+                <button class="btn btn--primary" data-add-to-cart>Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product Card 4 -->
+          <article class="card hover-lift" aria-label="Product: Digital Thermometer">
+            <div class="product-media">
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 14.5a3 3 0 1 1-4 0V6a2 2 0 1 1 4 0v8.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M12 17v.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Digital Thermometer</h3>
+              <p class="muted">Quick reading • Accurate & reliable</p>
+              <div class="product-meta">
+                <span class="price">$9.99</span>
+                <button class="btn btn--primary" data-add-to-cart>Add to Cart</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      MEDICINE CATEGORIES
+    =========================== -->
+    <section id="categories" class="section" aria-label="Medicine categories">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Categories</div>
+            <h2>Shop by health needs</h2>
+            <p class="lead">Find what you need faster with clear, clickable categories.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <button class="category" type="button" data-category="Pain Relief" aria-label="Open category: Pain Relief">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 6.5-7 11-7 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Pain Relief</strong>
+              <small>Tablets, gels, patches</small>
+            </span>
+          </button>
+
+          <button class="category" type="button" data-category="Vitamins & Supplements" aria-label="Open category: Vitamins & Supplements">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M8 7h8v14H8V7Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M10 3h4v4h-4V3Z" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Vitamins & Supplements</strong>
+              <small>Daily wellness support</small>
+            </span>
+          </button>
+
+          <button class="category" type="button" data-category="Skincare" aria-label="Open category: Skincare">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21c4.4 0 8-3.6 8-8 0-6-8-10-8-10S4 7 4 13c0 4.4 3.6 8 8 8Z" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Skincare</strong>
+              <small>Cleanser, moisturizer</small>
+            </span>
+          </button>
+
+          <button class="category" type="button" data-category="Baby Care" aria-label="Open category: Baby Care">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 12h.01M15 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M9.5 15c1.8 1.6 3.2 1.6 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Baby Care</strong>
+              <small>Gentle essentials</small>
+            </span>
+          </button>
+
+          <button class="category" type="button" data-category="Medical Equipment" aria-label="Open category: Medical Equipment">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M10 3h4v4h-4V3Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 7h6v6a3 3 0 0 1-6 0V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M7 13h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Medical Equipment</strong>
+              <small>Thermometers, BP</small>
+            </span>
+          </button>
+
+          <button class="category" type="button" data-category="Personal Care" aria-label="Open category: Personal Care">
+            <span class="cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21a8 8 0 1 0-8-8 8 8 0 0 0 8 8Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 13h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>
+              <strong>Personal Care</strong>
+              <small>Hygiene & daily needs</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      WHY CHOOSE US
+    =========================== -->
+    <section id="about" class="section section--soft" aria-label="Why choose us">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Why Choose Us</div>
+            <h2>Professional, safe, and customer-first</h2>
+            <p class="lead">We’re built on trust—licensed expertise, genuine products, and reliable delivery.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-4">
+          <div class="feature hover-lift">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22s8-4.5 8-12V6l-8-3-8 3v4c0 7.5 8 12 8 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>100% Genuine Medicines</h3>
+              <p>Verified sourcing and secure storage for confidence in every order.</p>
+            </div>
+          </div>
+
+          <div class="feature hover-lift">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Licensed Pharmacists</h3>
+              <p>Get guidance, recommendations, and medication safety support.</p>
+            </div>
+          </div>
+
+          <div class="feature hover-lift">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M3 7h12v10H3V7Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M15 10h3l3 3v4h-6v-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M7 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm11 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Fast & Safe Delivery</h3>
+              <p>Careful handling, tamper-evident packaging, and timely service.</p>
+            </div>
+          </div>
+
+          <div class="feature hover-lift">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22a10 10 0 1 0-10-10A10 10 0 0 0 12 22Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>24/7 Customer Support</h3>
+              <p>We’re here when you need us—orders, refills, and product help.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      SPECIAL OFFERS / PROMOTIONS
+    =========================== -->
+    <section id="offers" class="section" aria-label="Special offers">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Special Offers</div>
+            <h2>Limited-time promotions</h2>
+            <p class="lead">Save on best-selling health essentials—while stock lasts.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <article class="card hover-lift" aria-label="Offer: -20% Multivitamin Pack">
+            <div class="product-media">
+              <span class="offer-badge">-20%</span>
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 7h8v14H8V7Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M10 3h4v4h-4V3Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M10 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Daily Multivitamin Pack</h3>
+              <p class="muted">Balanced vitamins for daily wellness • 60 capsules</p>
+              <div class="product-meta">
+                <span class="price">$19.20 <span class="muted" style="text-decoration:line-through; margin-left:8px;">$24.00</span></span>
+                <a class="btn btn--secondary" href="#products">Grab the Deal</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card hover-lift" aria-label="Offer: -15% Skincare Bundle">
+            <div class="product-media">
+              <span class="offer-badge" style="background: rgba(37,99,235,.95);">-15%</span>
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 6h6l1 4v11H8V10l1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Skincare Starter Bundle</h3>
+              <p class="muted">Cleanser + moisturizer • gentle daily routine</p>
+              <div class="product-meta">
+                <span class="price">$25.50 <span class="muted" style="text-decoration:line-through; margin-left:8px;">$30.00</span></span>
+                <a class="btn btn--secondary" href="#products">Grab the Deal</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card hover-lift" aria-label="Offer: -10% Home Health Kit">
+            <div class="product-media">
+              <span class="offer-badge" style="background: rgba(245,158,11,.95);">-10%</span>
+              <svg width="84" height="84" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 10 12 3l9 7v11H3V10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9 21v-8h6v8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="card-pad">
+              <h3>Home Health Kit</h3>
+              <p class="muted">Thermometer + essentials for peace of mind</p>
+              <div class="product-meta">
+                <span class="price">$35.10 <span class="muted" style="text-decoration:line-through; margin-left:8px;">$39.00</span></span>
+                <a class="btn btn--secondary" href="#products">Grab the Deal</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      TESTIMONIALS
+    =========================== -->
+    <section class="section section--soft" aria-label="Testimonials">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Testimonials</div>
+            <h2>What customers say</h2>
+            <p class="lead">Real feedback from people who rely on us for their healthcare needs.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <article class="card hover-lift">
+            <div class="card-pad">
+              <h3>Sarah M.</h3>
+              <div class="stars" aria-label="5 out of 5 stars">
+                <!-- 5 stars -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+              </div>
+              <p class="quote">“Super smooth ordering and the delivery was faster than expected. Everything arrived sealed and perfect.”</p>
+            </div>
+          </article>
+
+          <article class="card hover-lift">
+            <div class="card-pad">
+              <h3>Omar A.</h3>
+              <div class="stars" aria-label="4 out of 5 stars">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <p class="quote">“Great prices and clear product details. Customer support helped me choose the right supplement.”</p>
+            </div>
+          </article>
+
+          <article class="card hover-lift">
+            <div class="card-pad">
+              <h3>Nadia K.</h3>
+              <div class="stars" aria-label="5 out of 5 stars">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.7L2.5 9.6l6.9-.6L12 2.7l2.6 6.3 6.9.6-5.3 4.7 1.6 6.7-5.8-3.7Z"/></svg>
+              </div>
+              <p class="quote">“The site is easy to use on mobile. I love the quick reorder and delivery updates.”</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      CONTACT US
+    =========================== -->
+    <section id="contact" class="section" aria-label="Contact us">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Contact Us</div>
+            <h2>We’re here to help</h2>
+            <p class="lead">Send a message—our team will respond as soon as possible.</p>
+          </div>
+        </div>
+
+        <div class="contact-wrap">
+          <!-- Contact Form -->
+          <div class="card">
+            <div class="card-pad">
+              <form id="contactForm" novalidate aria-label="Contact form">
+                <div class="field">
+                  <label for="name">Name</label>
+                  <input id="name" name="name" type="text" placeholder="Your full name" autocomplete="name" required />
+                </div>
+
+                <div class="grid cols-2" style="gap:12px;">
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+                  </div>
+                  <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" autocomplete="tel" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="message">Message</label>
+                  <textarea id="message" name="message" placeholder="How can we help?" required></textarea>
+                </div>
+
+                <button class="btn btn--primary" type="submit">
+                  Submit
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M22 2 15 22l-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+
+                <p class="muted" id="formStatus" role="status" aria-live="polite" style="margin-top:12px;"></p>
+              </form>
+            </div>
+          </div>
+
+          <!-- Contact Info -->
+          <aside class="card info-card" aria-label="Contact information">
+            <div class="card-pad">
+              <h3>Pharmacy Details</h3>
+              <p class="muted">Visit us, call us, or email us anytime.</p>
+
+              <div class="row">
+                <div aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 21s7-4.4 7-11a7 7 0 0 0-14 0c0 6.6 7 11 7 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div>
+                  <strong>Address</strong>
+                  <p class="muted">123 Health Street, Wellness City, WC 10001</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.4 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2.3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <strong>Phone</strong>
+                  <p class="muted">+1 (555) 123-4567</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 4h16v16H4V4Z" stroke="currentColor" stroke-width="2"/>
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <strong>Email</strong>
+                  <p class="muted">support@pharmacyname.com</p>
+                </div>
+              </div>
+
+              <div class="map" aria-label="Embedded map placeholder">
+                Map Placeholder
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================
+      NEWSLETTER
+    =========================== -->
+    <section class="section section--soft" aria-label="Newsletter">
+      <div class="container">
+        <div class="newsletter">
+          <div>
+            <div class="kicker">Newsletter</div>
+            <h2 style="margin-bottom:.2rem;">Stay Updated with Our Latest Offers</h2>
+            <p class="muted">Get discounts, health tips, and product updates — no spam.</p>
+          </div>
+
+          <form id="newsletterForm" aria-label="Newsletter signup">
+            <label class="sr-only" for="newsletterEmail">Email</label>
+            <input id="newsletterEmail" type="email" placeholder="Enter your email" autocomplete="email" required />
+            <button class="btn btn--primary" type="submit">Subscribe</button>
+            <span class="sr-only" id="newsletterStatus" role="status" aria-live="polite"></span>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================
+    FOOTER
+  =========================== -->
+  <footer aria-label="Footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 10px;">
+            <span class="logo" aria-hidden="true"></span>
+            <span>
+              <strong>Pharmacy Name</strong>
+              <small>Trusted care, delivered</small>
+            </span>
+          </div>
+          <p class="muted">
+            Modern pharmacy services with licensed expertise, genuine products, and safe delivery.
+          </p>
+        </div>
+
+        <div>
+          <h3>Quick Links</h3>
+          <a href="#home">Home</a><br />
+          <a href="#products">Products</a><br />
+          <a href="#categories">Categories</a><br />
+          <a href="#about">About Us</a><br />
+          <a href="#contact">Contact</a>
+        </div>
+
+        <div>
+          <h3>Categories</h3>
+          <a href="#categories">Pain Relief</a><br />
+          <a href="#categories">Vitamins & Supplements</a><br />
+          <a href="#categories">Skincare</a><br />
+          <a href="#categories">Baby Care</a><br />
+          <a href="#categories">Medical Equipment</a><br />
+          <a href="#categories">Personal Care</a>
+        </div>
+
+        <div>
+          <h3>Contact</h3>
+          <p class="muted" style="margin-bottom:10px;">
+            123 Health Street, Wellness City<br/>
+            +1 (555) 123-4567<br/>
+            support@pharmacyname.com
+          </p>
+          <div class="social" aria-label="Social media">
+            <a href="#" aria-label="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v3H7v3h3v6h3v-6h3l1-3h-4v-3c0-.6.4-1 1-1Z" fill="currentColor"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="Twitter / X">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 2H22L14 11l9 11h-7l-6-7-6 7H2l9-10L2 2h7l5 6 4-6Z" fill="currentColor"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M17.5 6.5h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </a>
+            <a href="#" aria-label="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9H3v12h3V9Z" fill="currentColor"/>
+                <path d="M4.5 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" fill="currentColor"/>
+                <path d="M21 21h-3v-6.3c0-1.5-.6-2.5-2-2.5-1 0-1.6.7-1.9 1.4-.1.2-.1.6-.1.9V21h-3s.04-10.4 0-12h3v1.7c.4-.7 1.3-1.8 3.2-1.8 2.3 0 4 1.5 4 4.8V21Z" fill="currentColor"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Pharmacy Name. All rights reserved.</span>
+        <span>
+          <a href="#" style="color:inherit;">Privacy Policy</a>
+          <span aria-hidden="true"> · </span>
+          <a href="#" style="color:inherit;">Terms</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ------------------------------
+    // Simple, clean interactions
+    // ------------------------------
+    const navLinks = document.getElementById("navLinks");
+    const menuToggle = document.getElementById("menuToggle");
+
+    menuToggle?.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+    });
+
+    // Close mobile menu when clicking a nav link
+    navLinks?.addEventListener("click", (e) => {
+      const target = e.target;
+      if (target && target.tagName === "A" && navLinks.classList.contains("is-open")) {
+        navLinks.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open menu");
+      }
+    });
+
+    // Cart demo: increase count on Add to Cart
+    const cartCount = document.getElementById("cartCount");
+    let count = 0;
+
+    document.querySelectorAll("[data-add-to-cart]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        count += 1;
+        cartCount.textContent = String(count);
+        cartCount.setAttribute("aria-label", `${count} items in cart`);
+      });
+    });
+
+    // Category click demo
+    document.querySelectorAll("[data-category]").forEach(cat => {
+      cat.addEventListener("click", () => {
+        const name = cat.getAttribute("data-category");
+        // You can replace this with routing/filtering logic
+        alert(`Opening category: ${name}`);
+      });
+    });
+
+    // Contact form (client-side validation demo)
+    const contactForm = document.getElementById("contactForm");
+    const formStatus = document.getElementById("formStatus");
+
+    contactForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      formStatus.textContent = "";
+
+      const name = document.getElementById("name");
+      const email = document.getElementById("email");
+      const message = document.getElementById("message");
+
+      const valid = name.value.trim() && email.validity.valid && message.value.trim();
+      if (!valid) {
+        formStatus.textContent = "Please complete required fields (Name, Email, Message).";
+        return;
+      }
+
+      formStatus.textContent = "Thanks! Your message has been received. We’ll get back to you shortly.";
+      contactForm.reset();
+    });
+
+    // Newsletter demo
+    const newsletterForm = document.getElementById("newsletterForm");
+    const newsletterEmail = document.getElementById("newsletterEmail");
+    const newsletterStatus = document.getElementById("newsletterStatus");
+
+    newsletterForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!newsletterEmail.validity.valid) {
+        newsletterStatus.textContent = "Please enter a valid email.";
+        return;
+      }
+      newsletterStatus.textContent = "Subscribed successfully!";
+      newsletterForm.reset();
+    });
+
+    // Footer year
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
